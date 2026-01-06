@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "logic.hpp"
-#include "grid.hpp"
+#include "simulation.hpp"
+#include "myPalette.hpp"
 
 int main() {
 
@@ -9,20 +10,24 @@ int main() {
                     cellSize      =   16,
                     targetFPS     =   60;
 
-    Color           customColor   = {100,
+    /*
+
+    Color           customColor[]   = {100,
                                     149,
                                     237,
                                     255}; // Cornflower blue
 
-    InitWindow(screenWidth, screenHeight, "Game of Life");
+    */
 
+    InitWindow(screenWidth, screenHeight, "Game of Life");
     SetTargetFPS(targetFPS);
 
-    Grid grid{screenWidth,screenHeight,cellSize};
-    grid.SetCellValue(0, 0, 1);
-
     // Create simulation object
-    GameLogic::Simulation sim(screenWidth / cellSize, screenHeight / cellSize);
+    //GameLogic::Simulation sim(screenWidth / cellSize, screenHeight / cellSize);
+
+    Simulation simulation(screenWidth,screenHeight, cellSize);
+
+    simulation.SetCellValue(3,4,1);
 
     while (!WindowShouldClose()) {
         // 1. Update Logic
@@ -33,20 +38,23 @@ int main() {
             // If using your new Grid class:
             // grid.SetCellValue(y, x, 1);
 
-            sim.SetCell(x, y, true);
+            //sim.SetCell(x, y, true);
         }
 
         if (IsKeyPressed(KEY_SPACE)) {
-            sim.Step();
+            //sim.Step();
         }
 
         // 2. Drawing (Order Matters!)
         BeginDrawing();
-        ClearBackground(RAYWHITE); // Clear FIRST
+        ClearBackground(myPalette[3]); // Clear FIRST
 
-        grid.Draw(); // Draw Grid SECOND
+        simulation.Draw();
+
 
         // Draw Living Cells LAST (so they are on top)
+
+        /*
         for (int y = 0; y < sim.height; ++y) {
             for (int x = 0; x < sim.width; ++x) {
                 if (sim.IsAlive(x, y)) {
@@ -54,11 +62,14 @@ int main() {
                 }
             }
         }
+        */
 
         //DrawText("Left Click : Draw | Space: Step Forward", 10, 10, 20, DARKGRAY);
+
         EndDrawing();
     }
 
     CloseWindow();
     return 0;
+
 }

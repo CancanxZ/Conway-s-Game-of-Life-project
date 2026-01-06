@@ -1,5 +1,6 @@
 #include <raylib.h>
 #include "grid.hpp"
+#include "myPalette.hpp"
 
 void Grid::Draw() const
 {
@@ -8,8 +9,8 @@ void Grid::Draw() const
         for (int column = 0; column < columns; ++column)
         {
             Color color = cells[row][column]
-            ? Color({100 , 149 , 237 ,255})
-            : Color{93 , 39 , 58 ,255};
+            ? Color(myPalette[0])
+            : Color(myPalette[2]);
             DrawRectangle(column * cellSize, row * cellSize, cellSize - 1, cellSize - 1, color);
         }
     }
