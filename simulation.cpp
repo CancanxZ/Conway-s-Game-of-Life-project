@@ -30,13 +30,14 @@ void Simulation::SetCellValue(int row, int column, int value)
     grid.SetCellValue(row, column, value);
 }
 
-void Simulation::HandleInput(Vector2 mousePos) {
+void Simulation::HandleInput(Vector2 mousePos, int value)
+{
     int row = mousePos.y / grid.getCellSize();
     int col = mousePos.x / grid.getCellSize();
 
     if (row >= 0 && row < grid.getRows() && col >= 0 && col < grid.getColumns())
     {
-        grid.SetCellValue(row, col, 1);
+        grid.SetCellValue(row, col, value);
     }
 }
 

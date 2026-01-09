@@ -11,44 +11,41 @@ int main() {
     InitWindow(screenWidth, screenHeight, title);
     SetTargetFPS(targetFPS);
 
-    // Create simulation object
-    //GameLogic::Simulation sim(screenWidth / cellSize, screenHeight / cellSize);
-
     Simulation simulation(screenWidth,screenHeight, cellSize);
 
-    /*
-    //testings
-    simulation.SetCellValue(5,79,1);
-    simulation.SetCellValue(6,0,1);
-    simulation.SetCellValue(5,0,1);
-    simulation.SetCellValue(4,0,1);
-
-    std::cout << simulation.CountLiveNeighbours(5,79) << std::endl;
-    */
-
     while (!WindowShouldClose()) {
-        // 1. Update Logic
-        if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
-            simulation.HandleInput(GetMousePosition());
 
-            // If using your new Grid class:
-            // grid.SetCellValue(y, x, 1);
 
-            //sim.SetCell(x, y, true);
+        //Inputs
+
+        if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+        {
+            simulation.HandleInput(GetMousePosition(), 1);
         }
 
-        if (IsKeyPressed(KEY_SPACE)) {
-            //sim.Step();
+        if (IsMouseButtonDown(MOUSE_RIGHT_BUTTON)) {
+            simulation.HandleInput(GetMousePosition(), 0);
         }
 
-        // 2. Drawing (Order Matters!)
+        if (IsKeyDown(KEY_SPACE))
+        {
+            simulation.Update();
+        }
+
+        //Drawing
         BeginDrawing();
 
         ClearBackground(myPalette[2]); // <<== Change color of BG here !
 
         simulation.Draw();
 
-        DrawText("Left Click : Draw ", 10, 10, 20, myPalette[4]);
+        DrawText("Left Click to draw , Right click to erase & Hold space to simulate", 10, 10, 20, myPalette[3]);
+        std::string stats = "Res: " + std::to_string(screenWidth) + "x" +
+                    std::to_string(screenHeight) + " | FPS: " +
+                    std::to_string(targetFPS);
+
+
+        DrawText(stats.c_str(), 10, 40, 20, myPalette[1]);
 
         EndDrawing();
     }

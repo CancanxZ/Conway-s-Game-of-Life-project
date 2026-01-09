@@ -23,6 +23,8 @@ public:
     int GetColumns() {return columns; };
 
     int GetCellValue(int row, int col) const;
+
     void SetCellValue(int row, int col, int value);
     void Draw() const;
+    void FillRandom();
 };
