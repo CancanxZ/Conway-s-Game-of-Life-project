@@ -21,9 +21,6 @@ add_executable(
 
         gameOfLife.cpp
 
-        logic.cpp
-        logic.hpp
-
         grid.cpp
         grid.hpp
 
@@ -31,6 +28,7 @@ add_executable(
         simulation.hpp
 
         myPalette.hpp
+        constants.hpp
 )
 
 target_link_libraries(GameOfLife raylib)
