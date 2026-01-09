@@ -7,11 +7,12 @@ class Simulation
 private:
     Grid grid;
     Grid tempGrid;
+    int currentFrame;
 
 public:
 
     Simulation(int width, int height, int cellSize)
-    : grid(width, height, cellSize), tempGrid(width, height, cellSize)
+    : grid(width, height, cellSize), tempGrid(width, height, cellSize), currentFrame(0)
     {
         grid.FillRandom();
         tempGrid = grid;

@@ -10,4 +10,4 @@ namespace Config
 
     constexpr auto  title         =  "Game of Life";
 
-}typedef const char* StringPtr;
+};

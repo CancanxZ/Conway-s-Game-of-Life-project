@@ -103,4 +103,8 @@ void Simulation::Update()
 
     grid = tempGrid;
 
+    // Export current frame to CSV
+    grid.ExportToCSV(currentFrame);
+    currentFrame++;
+
 }

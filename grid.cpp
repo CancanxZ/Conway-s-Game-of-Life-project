@@ -1,4 +1,8 @@
 #include <raylib.h>
+#include <fstream>
+#include <filesystem>
+#include <iomanip>
+#include <sstream>
 #include "grid.hpp"
 #include "myPalette.hpp"
 
@@ -29,6 +33,37 @@ void Grid::FillRandom()
             cells[row][column] = (randomValue == 4) ? 1 : 0;
         }
     }
+}
+
+void Grid::ExportToCSV(int frame) const
+{
+    // Create data directory if it doesn't exist
+    std::filesystem::create_directories("data");
+
+    // Generate zero-padded filename (e.g., frame_0001.csv)
+    std::ostringstream filenameStream;
+    filenameStream << "data/frame_" << std::setw(4) << std::setfill('0') << frame << ".csv";
+    std::string filename = filenameStream.str();
+
+    std::ofstream outFile(filename);
+    if (!outFile.is_open()) {
+        // Could add error logging here in the future
+        return;
+    }
+
+    // Write CSV header
+    outFile << "row,col\n";
+
+    // Only export alive cells (sparse format)
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < columns; c++) {
+            if (cells[r][c] == 1) {
+                outFile << r << "," << c << "\n";
+            }
+        }
+    }
+
+    outFile.close();
 }
 
 bool Grid::IsWithinBounds(int row, int column) const

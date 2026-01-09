@@ -4,3 +4,7 @@
 *.pdb
 *.ilk
 .idea/
+# Ignore simulation data exports
+data/
+*.txt
+*.csv

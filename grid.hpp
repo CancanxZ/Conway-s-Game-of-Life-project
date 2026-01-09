@@ -27,4 +27,6 @@ public:
     void SetCellValue(int row, int col, int value);
     void Draw() const;
     void FillRandom();
+
+    void ExportToCSV(int frame) const;
 };
