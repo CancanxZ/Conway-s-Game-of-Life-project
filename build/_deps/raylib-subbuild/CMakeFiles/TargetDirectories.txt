@@ -1,0 +1,3 @@
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate.dir
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/CMakeFiles/edit_cache.dir
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/CMakeFiles/rebuild_cache.dir

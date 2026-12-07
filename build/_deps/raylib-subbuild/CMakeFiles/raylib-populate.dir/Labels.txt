@@ -1,0 +1,14 @@
+# Target labels
+ raylib-populate
+# Source files and their labels
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate-complete.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-build.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-configure.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-download.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-install.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-mkdir.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-patch.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-test.rule
+/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-update.rule

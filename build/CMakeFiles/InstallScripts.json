@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/cmake_install.cmake",
+		"/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-build/cmake_install.cmake",
+		"/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-build/raylib/cmake_install.cmake",
+		"/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-build/raylib/external/glfw/cmake_install.cmake",
+		"/Users/mtimur/Documents/gitHub_Clones/GameOfLife/Conway-s-Game-of-Life-project/build/_deps/raylib-build/raylib/external/glfw/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
