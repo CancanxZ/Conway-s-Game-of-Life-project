@@ -4,10 +4,10 @@ TouchDesigner Script TOP entry point for Conway's Game of Life.
 Setup in TouchDesigner (one-time):
 1. Point your `script1_callbacks` DAT -> `File` parameter to this file:
    .../Conway-s-Game-of-Life-project/td/td_callbacks.py
-   and enable `Sync to File` (or click `Load File`).
+   and enable `Sync to File`.
 2. Select `script1` (Script TOP) -> click `Setup` under `Setup Parameters`.
-3. Whenever you edit `config.py`, `engine.py`, or `renderer.py`, just click
-   `Reload Modules` in the `GameOfLife` tab — no need to re-import!
+3. Whenever you edit `config.py`, `engine.py`, `word_field.py`, or `renderer.py`,
+   click `Reload Modules` in the `GameOfLife` tab — no need to re-import!
 """
 
 import importlib
@@ -16,10 +16,11 @@ import sys
 
 
 def _resolve_td_dir():
-    # TouchDesigner provides `me` pointing to this callbacks DAT
     try:
         file_path = me.par.file.eval()  # noqa: F821 (TouchDesigner builtin)
         if file_path:
+            if not os.path.isabs(file_path):
+                file_path = os.path.join(project.folder, file_path)  # noqa: F821
             return os.path.dirname(os.path.abspath(file_path))
     except Exception:
         pass
@@ -34,6 +35,7 @@ if _TD_DIR and _TD_DIR not in sys.path:
     sys.path.insert(0, _TD_DIR)
 
 import config
+import word_field
 import engine
 import renderer
 
@@ -61,25 +63,46 @@ def _set_rgb_defaults(pars, rgb_tuple):
 
 
 def _target_resolution(scriptOp):
+    cell_size = max(1, int(_par(scriptOp, 'Cellsize', config.DEFAULT_CELL_SIZE)))
     if len(scriptOp.inputs) > 0 and scriptOp.inputs[0] is not None:
-        return scriptOp.inputs[0].height, scriptOp.inputs[0].width
-    return config.DEFAULT_HEIGHT, config.DEFAULT_WIDTH
+        in_h = scriptOp.inputs[0].height
+        in_w = scriptOp.inputs[0].width
+    else:
+        in_h = config.DEFAULT_HEIGHT
+        in_w = config.DEFAULT_WIDTH
+
+    # Same formula as C++ Grid::Grid(width, height, cellSize)
+    rows = max(4, in_h // cell_size)
+    cols = max(4, in_w // cell_size)
+    return rows, cols
 
 
 def _get_engine(scriptOp):
     h, w = _target_resolution(scriptOp)
     key = scriptOp.path
     eng = _ENGINES.get(key)
+    resized = False
     if eng is None:
         eng = engine.GameOfLifeEngine(height=h, width=w)
         _ENGINES[key] = eng
+        resized = True
     else:
-        eng.resize_if_needed(h, w)
+        resized = eng.resize_if_needed(h, w)
+
+    # Auto-reseed smoothly whenever Cell Size changes so you see live feedback
+    if resized and len(scriptOp.inputs) > 0 and scriptOp.inputs[0] is not None:
+        arr = scriptOp.inputs[0].numpyArray(delayed=False)
+        eng.seed_from_rgba(
+            arr,
+            threshold=_par(scriptOp, 'Threshold', config.DEFAULT_THRESHOLD),
+            density=_par(scriptOp, 'Seeddensity', config.DEFAULT_SEED_DENSITY),
+        )
     return eng
 
 
 def _reload_modules():
     importlib.reload(config)
+    importlib.reload(word_field)
     importlib.reload(engine)
     importlib.reload(renderer)
 
@@ -94,7 +117,19 @@ def _reload_modules():
         _ENGINES[key] = new_eng
 
 
+def _word_mode_int(scriptOp):
+    val = str(_par(scriptOp, 'Wordmode', config.DEFAULT_WORD_MODE)).lower()
+    return 1 if val == 'whisper' else 0
+
+
+def _is_ascii_mode(scriptOp):
+    val = str(_par(scriptOp, 'Outputmode', config.DEFAULT_OUTPUT_MODE)).lower()
+    return val == 'ascii'
+
+
 def onSetupParameters(scriptOp):
+    # Always reload submodules on Setup so newly added config constants exist immediately
+    _reload_modules()
     page = scriptOp.appendCustomPage('GameOfLife')
 
     page.appendPulse('Seed', label='Seed From Input')
@@ -106,6 +141,15 @@ def onSetupParameters(scriptOp):
     p = page.appendToggle('Run', label='Run Simulation')[0]
     p.default = config.DEFAULT_RUN
     p.val = config.DEFAULT_RUN
+
+    p = page.appendInt('Cellsize', label='Cell Size (px)')[0]
+    p.default = config.DEFAULT_CELL_SIZE
+    p.val = config.DEFAULT_CELL_SIZE
+    p.min = 4
+    p.max = 128
+    p.normMin = 8
+    p.normMax = 96
+    p.clampMin = True
 
     p = page.appendInt('Stepframes', label='Step Every N Frames')[0]
     p.default = config.DEFAULT_STEP_FRAMES
@@ -140,19 +184,67 @@ def onSetupParameters(scriptOp):
     p.normMin = 0.0
     p.normMax = 0.99
 
+    # --- Output & Typography / Word-Emergence controls ---
+    p = page.appendMenu('Outputmode', label='Output Mode')[0]
+    p.menuNames = ['pixels', 'ascii']
+    p.menuLabels = ['Pixels (Direct)', 'ASCII Data (for GLSL)']
+    p.default = config.DEFAULT_OUTPUT_MODE
+    p.val = config.DEFAULT_OUTPUT_MODE
+    p.startSection = True
+
+    p = page.appendMenu('Wordmode', label='Word Emergence Mode')[0]
+    p.menuNames = ['hidden', 'whisper']
+    p.menuLabels = ['Hidden Word Field', 'Whispering Letters']
+    p.default = config.DEFAULT_WORD_MODE
+    p.val = config.DEFAULT_WORD_MODE
+
+    page.appendPulse('Reshuffle', label='Reshuffle Words')
+
+    p = page.appendInt('Wordhold', label='Word Highlight Steps')[0]
+    p.default = config.DEFAULT_WORD_HOLD_STEPS
+    p.val = config.DEFAULT_WORD_HOLD_STEPS
+    p.min = 2
+    p.max = 90
+    p.normMin = 5
+    p.normMax = 45
+    p.clampMin = True
+
+    p = page.appendFloat('Wordmatch', label='Word Match Ratio')[0]
+    p.default = config.DEFAULT_WORD_MATCH_RATIO
+    p.val = config.DEFAULT_WORD_MATCH_RATIO
+    p.min = 0.50
+    p.max = 1.00
+    p.normMin = 0.60
+    p.normMax = 1.00
+
+    p = page.appendFloat('Whisperbias', label='Whisper Bias')[0]
+    p.default = config.DEFAULT_WHISPER_BIAS
+    p.val = config.DEFAULT_WHISPER_BIAS
+    p.min = 0.0
+    p.max = 1.0
+    p.normMin = 0.0
+    p.normMax = 1.0
+
+    p = page.appendToggle('Lockwords', label='Briefly Lock Found Words')[0]
+    p.default = config.DEFAULT_LOCK_WORDS
+    p.val = config.DEFAULT_LOCK_WORDS
+
+    # --- Pixel Mode Colours ---
     p = page.appendToggle('Colormode', label='Built-in Chromatic Mode')[0]
     p.default = config.DEFAULT_COLOR_MODE
     p.val = config.DEFAULT_COLOR_MODE
+    p.startSection = True
 
     _set_rgb_defaults(page.appendRGB('Bgcolor', label='Background Color'), config.DEFAULT_BG_COLOR)
     _set_rgb_defaults(page.appendRGB('Birthcolor', label='Birth Color'), config.DEFAULT_BIRTH_COLOR)
     _set_rgb_defaults(page.appendRGB('Corecolor', label='Stable Core Color'), config.DEFAULT_CORE_COLOR)
     _set_rgb_defaults(page.appendRGB('Trailcolor', label='Trail Color'), config.DEFAULT_TRAIL_COLOR)
 
-    # Interactive brush (wire Panel CHOP u/v/lselect/rselect here)
+    # --- Interactive Brush ---
     p = page.appendFloat('Mousex', label='Brush X (0-1)')[0]
     p.default = 0.5
     p.val = 0.5
+    p.startSection = True
     p = page.appendFloat('Mousey', label='Brush Y (0-1)')[0]
     p.default = 0.5
     p.val = 0.5
@@ -170,6 +262,18 @@ def onSetupParameters(scriptOp):
     p.normMin = 1
     p.normMax = 20
     return
+
+
+def _run_step(scriptOp, eng):
+    eng.step(
+        decay=_par(scriptOp, 'Decay', config.DEFAULT_DECAY),
+        enable_words=_is_ascii_mode(scriptOp),
+        word_mode=_word_mode_int(scriptOp),
+        hold_steps=int(_par(scriptOp, 'Wordhold', config.DEFAULT_WORD_HOLD_STEPS)),
+        match_ratio=float(_par(scriptOp, 'Wordmatch', config.DEFAULT_WORD_MATCH_RATIO)),
+        whisper_bias=float(_par(scriptOp, 'Whisperbias', config.DEFAULT_WHISPER_BIAS)),
+        lock_words=bool(_par(scriptOp, 'Lockwords', config.DEFAULT_LOCK_WORDS)),
+    )
 
 
 def onPulse(par):
@@ -193,18 +297,18 @@ def onPulse(par):
         eng.fill_random(density=_par(scriptOp, 'Seeddensity', config.DEFAULT_SEED_DENSITY))
     elif par.name == 'Clear':
         eng.clear()
+    elif par.name == 'Reshuffle':
+        eng.reshuffle_words(word_mode=_word_mode_int(scriptOp))
     elif par.name == 'Step':
-        eng.step(decay=_par(scriptOp, 'Decay', config.DEFAULT_DECAY))
+        _run_step(scriptOp, eng)
     return
 
 
 def onCook(scriptOp):
-    # Register frame dependency so TouchDesigner updates live every frame
     frame = int(absTime.frame)  # noqa: F821 (TouchDesigner builtin)
 
     eng = _get_engine(scriptOp)
 
-    # Apply interactive brush if active
     eng.apply_brush(
         u=_par(scriptOp, 'Mousex', 0.5),
         v=_par(scriptOp, 'Mousey', 0.5),
@@ -213,22 +317,24 @@ def onCook(scriptOp):
         erase=bool(_par(scriptOp, 'Erase', False)),
     )
 
-    # Advance simulation every N frames when Run is enabled
     step_every = max(1, int(_par(scriptOp, 'Stepframes', config.DEFAULT_STEP_FRAMES)))
-    decay = float(_par(scriptOp, 'Decay', config.DEFAULT_DECAY))
 
     if bool(_par(scriptOp, 'Run', config.DEFAULT_RUN)):
         if frame - eng.last_step_frame >= step_every or frame < eng.last_step_frame:
-            eng.step(decay=decay)
+            _run_step(scriptOp, eng)
             eng.last_step_frame = frame
 
-    rgba = renderer.render_rgba(
-        eng,
-        chromatic=bool(_par(scriptOp, 'Colormode', config.DEFAULT_COLOR_MODE)),
-        bg_color=_rgb(scriptOp, 'Bgcolor', config.DEFAULT_BG_COLOR),
-        birth_color=_rgb(scriptOp, 'Birthcolor', config.DEFAULT_BIRTH_COLOR),
-        core_color=_rgb(scriptOp, 'Corecolor', config.DEFAULT_CORE_COLOR),
-        trail_color=_rgb(scriptOp, 'Trailcolor', config.DEFAULT_TRAIL_COLOR),
-    )
+    if _is_ascii_mode(scriptOp):
+        rgba = renderer.render_ascii_data(eng)
+    else:
+        rgba = renderer.render_rgba(
+            eng,
+            chromatic=bool(_par(scriptOp, 'Colormode', config.DEFAULT_COLOR_MODE)),
+            bg_color=_rgb(scriptOp, 'Bgcolor', config.DEFAULT_BG_COLOR),
+            birth_color=_rgb(scriptOp, 'Birthcolor', config.DEFAULT_BIRTH_COLOR),
+            core_color=_rgb(scriptOp, 'Corecolor', config.DEFAULT_CORE_COLOR),
+            trail_color=_rgb(scriptOp, 'Trailcolor', config.DEFAULT_TRAIL_COLOR),
+        )
+
     scriptOp.copyNumpyArray(rgba)
     return
