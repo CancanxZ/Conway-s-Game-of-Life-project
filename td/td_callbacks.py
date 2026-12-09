@@ -46,6 +46,20 @@ def _par(scriptOp, name, default):
     return p.eval() if p is not None else default
 
 
+def _rgb(scriptOp, base_name, default):
+    return (
+        float(_par(scriptOp, base_name + 'r', default[0])),
+        float(_par(scriptOp, base_name + 'g', default[1])),
+        float(_par(scriptOp, base_name + 'b', default[2])),
+    )
+
+
+def _set_rgb_defaults(pars, rgb_tuple):
+    for p, val in zip(pars, rgb_tuple):
+        p.default = val
+        p.val = val
+
+
 def _target_resolution(scriptOp):
     if len(scriptOp.inputs) > 0 and scriptOp.inputs[0] is not None:
         return scriptOp.inputs[0].height, scriptOp.inputs[0].width
@@ -130,6 +144,11 @@ def onSetupParameters(scriptOp):
     p.default = config.DEFAULT_COLOR_MODE
     p.val = config.DEFAULT_COLOR_MODE
 
+    _set_rgb_defaults(page.appendRGB('Bgcolor', label='Background Color'), config.DEFAULT_BG_COLOR)
+    _set_rgb_defaults(page.appendRGB('Birthcolor', label='Birth Color'), config.DEFAULT_BIRTH_COLOR)
+    _set_rgb_defaults(page.appendRGB('Corecolor', label='Stable Core Color'), config.DEFAULT_CORE_COLOR)
+    _set_rgb_defaults(page.appendRGB('Trailcolor', label='Trail Color'), config.DEFAULT_TRAIL_COLOR)
+
     # Interactive brush (wire Panel CHOP u/v/lselect/rselect here)
     p = page.appendFloat('Mousex', label='Brush X (0-1)')[0]
     p.default = 0.5
@@ -203,6 +222,13 @@ def onCook(scriptOp):
             eng.step(decay=decay)
             eng.last_step_frame = frame
 
-    rgba = renderer.render_rgba(eng, chromatic=bool(_par(scriptOp, 'Colormode', config.DEFAULT_COLOR_MODE)))
+    rgba = renderer.render_rgba(
+        eng,
+        chromatic=bool(_par(scriptOp, 'Colormode', config.DEFAULT_COLOR_MODE)),
+        bg_color=_rgb(scriptOp, 'Bgcolor', config.DEFAULT_BG_COLOR),
+        birth_color=_rgb(scriptOp, 'Birthcolor', config.DEFAULT_BIRTH_COLOR),
+        core_color=_rgb(scriptOp, 'Corecolor', config.DEFAULT_CORE_COLOR),
+        trail_color=_rgb(scriptOp, 'Trailcolor', config.DEFAULT_TRAIL_COLOR),
+    )
     scriptOp.copyNumpyArray(rgba)
     return

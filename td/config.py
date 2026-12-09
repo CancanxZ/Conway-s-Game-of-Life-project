@@ -21,6 +21,10 @@ BRUSH_DRAW_DENSITY = 0.75
 
 # Visual defaults
 DEFAULT_COLOR_MODE = True
+DEFAULT_BG_COLOR = (0.04, 0.05, 0.08)       # Deep charcoal
+DEFAULT_BIRTH_COLOR = (0.98, 0.18, 0.55)    # Acid magenta (change live in TD!)
+DEFAULT_CORE_COLOR = (1.00, 0.88, 0.25)     # Warm gold
+DEFAULT_TRAIL_COLOR = (0.16, 0.36, 0.95)    # Electric cobalt
 
 # Starter semantic word -> RGB (0..1) palette for upcoming ASCII / word-emergence mode
 WORD_PALETTE = {
