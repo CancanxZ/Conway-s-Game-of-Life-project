@@ -4,3 +4,15 @@
 *.pdb
 *.ilk
 .idea/
+
+# macOS & CMake builds
+.DS_Store
+build/
+cmake-build-*/
+
+# Python & TouchDesigner backups
+__pycache__/
+*.pyc
+Backup/
+*.toe.bak
+*.tox.bak
