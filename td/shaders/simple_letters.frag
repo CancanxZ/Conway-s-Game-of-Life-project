@@ -7,7 +7,11 @@
 // Set GLSL TOP Common -> Output Resolution -> Custom Resolution -> 900 x 1280 (portrait poster).
 
 // Change this number to match how many characters you typed in your Text TOP!
-#define NUM_CHARS 4
+#define NUM_CHARS 5
+
+// Breathing space inside each cell (0.0 = touching, 0.12 = clean row gap, 0.20 = airy)
+#define ROW_PAD 0.12
+#define COL_PAD 0.00
 
 out vec4 fragColor;
 
@@ -37,10 +41,16 @@ void main() {
     //   Scattered option (mixed letters):         int charIdx = cellHash(cell) % NUM_CHARS;
     int charIdx = cell.x % NUM_CHARS;
 
-    // 3. Sample that single crisp letter from Input 1 (letters_strip Text TOP)
-    float u = (float(charIdx) + cellUV.x) / float(NUM_CHARS);
-    vec4 glyphSample = texture(sTD2DInputs[1], vec2(u, cellUV.y));
-    float mask = max(glyphSample.r, max(glyphSample.g, glyphSample.b));
+    // 3. Sample that single crisp letter from Input 1 (letters_strip Text TOP) with clean row/col padding
+    float mask = 0.0;
+    if (cellUV.x > COL_PAD && cellUV.x < (1.0 - COL_PAD) &&
+        cellUV.y > ROW_PAD && cellUV.y < (1.0 - ROW_PAD)) {
+        float padX = (cellUV.x - COL_PAD) / (1.0 - 2.0 * COL_PAD);
+        float padY = (cellUV.y - ROW_PAD) / (1.0 - 2.0 * ROW_PAD);
+        float u = (float(charIdx) + padX) / float(NUM_CHARS);
+        vec4 glyphSample = texture(sTD2DInputs[1], vec2(u, padY));
+        mask = max(glyphSample.r, max(glyphSample.g, glyphSample.b));
+    }
 
     // 4. Replace each cell square with the crisp letter in that cell's exact colour
     vec3 bgCol = vec3(0.04, 0.05, 0.08);

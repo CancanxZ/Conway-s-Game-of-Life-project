@@ -145,9 +145,9 @@ def onSetupParameters(scriptOp):
     p = page.appendInt('Cellsize', label='Cell Size (px)')[0]
     p.default = config.DEFAULT_CELL_SIZE
     p.val = config.DEFAULT_CELL_SIZE
-    p.min = 4
+    p.min = 2
     p.max = 128
-    p.normMin = 8
+    p.normMin = 2
     p.normMax = 96
     p.clampMin = True
 
